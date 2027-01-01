@@ -1,0 +1,20 @@
+---
+# Shared defaults for Jenkins-driven Ansible runs
+
+# APT
+apt_cache_valid_time: 3600
+apt_upgrade: false          # playbooks set true when upgrading
+apt_autoremove: true
+apt_autoclean: true
+
+# Backups (executed on proxbox)
+proxmox_backup_storage: local
+proxmox_snapshot_prefix: ansible
+proxmox_vzdump_mode: snapshot   # snapshot | suspend | stop
+proxmox_vzdump_compress: zstd
+
+# App updates
+app_compose_pull: true
+app_compose_build: false
+app_health_retries: 10
+app_health_delay: 3

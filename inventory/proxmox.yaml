@@ -1,0 +1,94 @@
+---
+# Example inventory fragment (hypervisor + mixed guests).
+# Addresses and key paths are sanitized placeholders.
+
+all:
+  children:
+    proxmox:
+      hosts:
+        proxbox:
+          ansible_host: 192.0.2.10
+          ansible_user: root
+          ansible_ssh_private_key_file: ~/.ssh/proxbox
+          proxmox_node: true
+          proxmox_type: qemu_host
+
+    qemu:
+      hosts:
+        k3s-master:
+          ansible_host: 192.0.2.105
+          ansible_user: k3s-admin
+          ansible_ssh_private_key_file: ~/.ssh/k3s
+          proxmox_vmid: 105
+          proxmox_type: qemu
+          proxmox_host: proxbox
+
+    lxc:
+      hosts:
+        forgejo:
+          ansible_host: 192.0.2.100
+          ansible_user: git
+          ansible_ssh_private_key_file: ~/.ssh/forgejo-lxc
+          proxmox_vmid: 100
+          proxmox_type: lxc
+          proxmox_host: proxbox
+
+        nginx-lxc:
+          ansible_host: 192.0.2.132
+          ansible_user: root
+          ansible_ssh_private_key_file: ~/.ssh/lxc-common
+          proxmox_vmid: 132
+          proxmox_type: lxc
+          proxmox_host: proxbox
+
+        woodpecker:
+          ansible_host: 192.0.2.135
+          ansible_user: woody
+          ansible_ssh_private_key_file: ~/.ssh/lxc-common
+          proxmox_vmid: 135
+          proxmox_type: lxc
+          proxmox_host: proxbox
+
+    network:
+      hosts:
+        router:
+          ansible_host: 192.0.2.1
+          ansible_user: root
+          ansible_ssh_private_key_file: ~/.ssh/openwrt
+          device_type: router
+
+        openwrt-ap:
+          ansible_host: 198.51.100.1
+          ansible_user: root
+          ansible_ssh_private_key_file: ~/.ssh/openwrt
+          ansible_ssh_common_args: '-o ProxyJump=bastion-pi'
+
+    raspberry_pi:
+      hosts:
+        bastion-pi:
+          ansible_host: 192.0.2.20
+          ansible_user: dietpi
+          ansible_ssh_private_key_file: ~/.ssh/bastion-pi
+          role: monitoring_satellite
+
+        dietpi:
+          ansible_host: 192.0.2.21
+          ansible_user: dietpi
+          ansible_ssh_private_key_file: ~/.ssh/pi-agent
+
+        kiosk-pi:
+          ansible_host: 192.0.2.22
+          ansible_user: dietpi
+          ansible_ssh_private_key_file: ~/.ssh/kiosk-pi
+
+        nas-pi:
+          ansible_host: 192.0.2.23
+          ansible_user: pi
+          ansible_ssh_private_key_file: ~/.ssh/nas-pi
+
+    jenkins:
+      hosts:
+        deb-jenkins:
+          ansible_host: 192.0.2.178
+          ansible_user: jenkins_agent
+          ansible_ssh_private_key_file: ~/.ssh/jenkins-agent

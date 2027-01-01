@@ -1,0 +1,11 @@
+---
+# Show systemd/docker/http status for app hosts.
+#   ansible-playbook playbooks/app-status.yml
+#   ansible-playbook playbooks/app-status.yml --limit monitoring
+
+- name: Application status
+  hosts: lxc
+  gather_facts: false
+  become: true
+  roles:
+    - role: app_status

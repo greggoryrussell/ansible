@@ -1,0 +1,15 @@
+---
+# Pull/restart apps per inventory app_kind metadata.
+#   ansible-playbook playbooks/app-update.yml --limit docker_apps
+#   ansible-playbook playbooks/app-update.yml --limit grafana,prometheus
+#
+# Tip: snapshot first:
+#   ansible-playbook playbooks/backup-lxc.yml --limit grafana,prometheus
+
+- name: Application update
+  hosts: lxc
+  gather_facts: true
+  become: true
+  roles:
+    - role: common
+    - role: app_update

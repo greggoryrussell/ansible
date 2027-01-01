@@ -1,0 +1,7 @@
+---
+proxmox_backup_method: snapshot   # snapshot | vzdump
+proxmox_snapshot_prefix: ansible
+proxmox_vzdump_mode: snapshot
+proxmox_vzdump_compress: zstd
+proxmox_backup_storage: local
+proxmox_backup_targets: []

@@ -1,0 +1,233 @@
+---
+# Example Jenkins-agent inventory — connect as jenkins_agent with the agent key.
+#
+# On the Jenkins agent host, ensure:
+#   ~/.ssh/id_ed25519  (or set ansible_ssh_private_key_file)
+# matches the pubkey installed on managed guests.
+#
+# Usage:
+#   ansible -i inventory/hosts.yaml lxc -m ping
+#   ansible-playbook playbooks/apt-update.yml --limit monitoring
+#
+# NOTE: Hostnames and addresses below are sanitized placeholders for public
+# sharing. Replace with your real inventory before use.
+
+all:
+  vars:
+    ansible_user: jenkins_agent
+    ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+    ansible_python_interpreter: auto_silent
+    # Most maintenance tasks need root; grant NOPASSWD on jenkins_agent (see README)
+    ansible_become: true
+    ansible_become_method: sudo
+
+  children:
+    proxmox:
+      hosts:
+        proxbox:
+          ansible_host: 192.0.2.10
+          ansible_user: root
+          ansible_ssh_private_key_file: ~/.ssh/proxbox
+          ansible_become: false
+          proxmox_node: true
+          proxmox_type: qemu_host
+
+    # ---------- LXCs on proxbox (Jenkins-managed) ----------
+    lxc:
+      vars:
+        proxmox_type: lxc
+        proxmox_host: proxbox
+      children:
+        infrastructure:
+          hosts:
+            forgejo:
+              ansible_host: 192.0.2.100
+              proxmox_vmid: 100
+              app_name: forgejo
+              app_kind: binary_or_deb
+              app_service: forgejo
+              app_health_url: http://127.0.0.1:3000/
+            dashy:
+              ansible_host: 192.0.2.101
+              proxmox_vmid: 101
+              app_name: dashy
+              app_kind: docker
+              app_compose_dir: /opt/dashy
+              app_health_url: http://127.0.0.1:4000/
+            ntfy:
+              ansible_host: 192.0.2.102
+              proxmox_vmid: 102
+              app_name: ntfy
+              app_kind: systemd
+              app_service: ntfy
+              app_health_url: http://127.0.0.1/v1/health
+            traefik:
+              ansible_host: 192.0.2.117
+              proxmox_vmid: 117
+              app_name: traefik
+              app_kind: docker
+              app_compose_dir: /opt/traefik
+              app_health_url: http://127.0.0.1:8080/dashboard/
+            minarca:
+              ansible_host: 192.0.2.115
+              proxmox_vmid: 115
+              app_name: minarca
+              app_kind: systemd
+              app_service: minarca-server
+              app_health_url: http://127.0.0.1:8080/login/
+
+        monitoring:
+          hosts:
+            prometheus:
+              ansible_host: 192.0.2.109
+              proxmox_vmid: 109
+              app_name: prometheus
+              app_kind: docker
+              app_compose_dir: /opt/prometheus
+              app_health_url: http://127.0.0.1:9090/-/healthy
+            grafana:
+              ansible_host: 192.0.2.110
+              proxmox_vmid: 110
+              app_name: grafana
+              app_kind: docker
+              app_compose_dir: /opt/grafana
+              app_health_url: http://127.0.0.1:3000/api/health
+            influxdb:
+              ansible_host: 192.0.2.113
+              proxmox_vmid: 113
+              app_name: influxdb
+              app_kind: docker
+              app_compose_dir: /opt/influxdb
+              app_health_url: http://127.0.0.1:8086/health
+            loki:
+              ansible_host: 192.0.2.121
+              proxmox_vmid: 121
+              app_name: loki
+              app_kind: docker
+              app_compose_dir: /opt/loki
+              app_health_url: http://127.0.0.1:3100/ready
+
+        media:
+          hosts:
+            jellyfin:
+              ansible_host: 192.0.2.120
+              proxmox_vmid: 120
+              app_name: jellyfin
+              app_kind: docker
+              app_compose_dir: /opt/jellyfin
+              app_health_url: http://127.0.0.1:8096/health
+            motioneye:
+              ansible_host: 192.0.2.107
+              proxmox_vmid: 107
+              app_name: motioneye
+              app_kind: docker
+              app_compose_dir: /opt/motioneye
+              app_health_url: http://127.0.0.1:8765/
+            go2rtc:
+              ansible_host: 192.0.2.125
+              proxmox_vmid: 125
+              app_name: go2rtc
+              app_kind: docker
+              app_compose_dir: /opt/go2rtc
+              app_health_url: http://127.0.0.1:1984/
+
+        apps:
+          hosts:
+            homebox:
+              ansible_host: 192.0.2.103
+              proxmox_vmid: 103
+              app_name: homebox
+              app_kind: docker
+              app_compose_dir: /opt/homebox
+              app_health_url: http://127.0.0.1:7745/
+            trilium:
+              ansible_host: 192.0.2.104
+              proxmox_vmid: 104
+              app_name: trilium
+              app_kind: docker
+              app_compose_dir: /opt/trilium
+              app_health_url: http://127.0.0.1:8080/
+            wastebin:
+              ansible_host: 192.0.2.106
+              proxmox_vmid: 106
+              app_name: wastebin
+              app_kind: docker
+              app_compose_dir: /opt/wastebin
+              app_health_url: http://127.0.0.1:8088/
+            grocy:
+              ansible_host: 192.0.2.111
+              proxmox_vmid: 111
+              app_name: grocy
+              app_kind: docker
+              app_compose_dir: /opt/grocy
+              app_health_url: http://127.0.0.1/
+            actualbudget:
+              ansible_host: 192.0.2.123
+              proxmox_vmid: 123
+              app_name: actualbudget
+              app_kind: docker
+              app_compose_dir: /opt/actualbudget
+              app_health_url: http://127.0.0.1:5006/
+            ollama:
+              ansible_host: 192.0.2.124
+              proxmox_vmid: 124
+              app_name: ollama
+              app_kind: systemd
+              app_service: ollama
+              app_health_url: http://127.0.0.1:11434/api/tags
+            euclid:
+              ansible_host: 192.0.2.128
+              proxmox_vmid: 128
+              app_name: euclid
+              app_kind: custom
+            jenkins_lxc:
+              ansible_host: 192.0.2.116
+              proxmox_vmid: 116
+              app_name: jenkins
+              app_kind: systemd
+              app_service: jenkins
+              app_health_url: http://127.0.0.1:8080/login
+
+    qemu:
+      vars:
+        proxmox_type: qemu
+        proxmox_host: proxbox
+      hosts:
+        jenkins_agent_vm:
+          ansible_host: 192.0.2.178
+          ansible_user: jenkins_agent
+          ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+          proxmox_vmid: 178
+          # often the agent itself — careful with become/loops
+          app_name: jenkins-agent
+          app_kind: custom
+
+    # Convenience groups for playbooks / Jenkins matrix
+    docker_apps:
+      hosts:
+        dashy:
+        traefik:
+        prometheus:
+        grafana:
+        influxdb:
+        loki:
+        jellyfin:
+        motioneye:
+        go2rtc:
+        homebox:
+        trilium:
+        wastebin:
+        grocy:
+        actualbudget:
+
+    systemd_apps:
+      hosts:
+        ntfy:
+        minarca:
+        ollama:
+        jenkins_lxc:
+
+    backupable:
+      children:
+        lxc:
+        qemu:

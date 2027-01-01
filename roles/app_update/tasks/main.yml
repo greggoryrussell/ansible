@@ -1,0 +1,84 @@
+---
+# Update application bits based on app_kind
+# - docker: compose pull + up -d in app_compose_dir
+# - systemd/deb: apt install --only-upgrade for app_packages (optional) + restart unit
+# - binary_or_deb: optional packages + restart
+# - custom: no-op unless app_update_commands is set
+
+- name: Skip hosts without app_name
+  ansible.builtin.meta: end_host
+  when: app_name is not defined
+
+- name: Require app_kind
+  ansible.builtin.assert:
+    that:
+      - app_kind is defined
+    fail_msg: "Set app_kind on {{ inventory_hostname }}"
+
+- name: Docker Compose application update
+  when: app_kind == 'docker'
+  block:
+    - name: Assert compose directory
+      ansible.builtin.stat:
+        path: "{{ app_compose_dir }}"
+      register: compose_dir
+      failed_when: not compose_dir.stat.exists
+
+    - name: Pull images
+      when: app_compose_pull | bool
+      ansible.builtin.command: docker compose pull
+      args:
+        chdir: "{{ app_compose_dir }}"
+      register: compose_pull
+      changed_when: "'Downloaded' in compose_pull.stdout or 'Pulled' in compose_pull.stdout"
+
+    - name: Recreate containers
+      ansible.builtin.command: docker compose up -d --remove-orphans
+      args:
+        chdir: "{{ app_compose_dir }}"
+      register: compose_up
+      changed_when: "'Recreate' in compose_up.stdout or 'Starting' in compose_up.stdout or 'Created' in compose_up.stdout"
+
+- name: Systemd / package application update
+  when: app_kind in ['systemd', 'binary_or_deb']
+  block:
+    - name: Upgrade listed packages
+      when: app_packages is defined and (app_packages | length) > 0
+      ansible.builtin.apt:
+        name: "{{ app_packages }}"
+        state: latest
+        update_cache: true
+        cache_valid_time: "{{ apt_cache_valid_time | int }}"
+
+    - name: Restart service
+      when: app_service is defined
+      ansible.builtin.service:
+        name: "{{ app_service }}"
+        state: restarted
+        enabled: true
+
+- name: Custom update commands
+  when: app_kind == 'custom' and app_update_commands is defined
+  ansible.builtin.shell: "{{ item }}"
+  loop: "{{ app_update_commands }}"
+  args:
+    executable: /bin/bash
+
+- name: Custom skip notice
+  when: app_kind == 'custom' and app_update_commands is not defined
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} app_kind=custom — set app_update_commands to automate updates"
+
+- name: Post-update HTTP health (optional)
+  when: app_health_url is defined
+  ansible.builtin.uri:
+    url: "{{ app_health_url }}"
+    method: GET
+    status_code: [200, 301, 302, 303, 401, 403]
+    validate_certs: false
+    timeout: 15
+  register: post_health
+  retries: "{{ app_health_retries | int }}"
+  delay: "{{ app_health_delay | int }}"
+  until: post_health.status is defined and post_health.status|int < 500
+  failed_when: post_health.status is not defined or post_health.status|int >= 500

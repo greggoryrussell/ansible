@@ -1,0 +1,27 @@
+---
+# Example Raspberry Pi inventory fragment (sanitized placeholders).
+
+all:
+  children:
+    raspberry_pi:
+      hosts:
+        bastion-pi:
+          ansible_host: 192.0.2.20
+          ansible_user: dietpi
+          ansible_ssh_private_key_file: ~/.ssh/bastion-pi
+          role: monitoring_satellite
+
+        dietpi:
+          ansible_host: 192.0.2.21
+          ansible_user: dietpi
+          ansible_ssh_private_key_file: ~/.ssh/pi-agent
+
+        kiosk-pi:
+          ansible_host: 192.0.2.22
+          ansible_user: dietpi
+          ansible_ssh_private_key_file: ~/.ssh/kiosk-pi
+
+        nas-pi:
+          ansible_host: 192.0.2.23
+          ansible_user: pi
+          ansible_ssh_private_key_file: ~/.ssh/nas-pi

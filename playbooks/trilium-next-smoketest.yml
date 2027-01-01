@@ -1,0 +1,29 @@
+- name: Publish note to TriliumNext
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    trilium_api_token: >-
+      {{ lookup(
+        'community.hashi_vault.hashi_vault',
+        'kv/data/TriliumNext-ETAPI:Ansible'
+      ) }}
+    trilium_url: "https://trilium.example.com"
+
+  tasks:
+    - name: Create Trilium note
+      ansible.builtin.uri:
+        url: "{{ trilium_url }}/etapi/create-note"
+        method: POST
+        headers:
+          Authorization: "{{ trilium_api_token }}"
+          Content-Type: application/json
+        body_format: json
+        body:
+          parentNoteId: "REPLACE_WITH_PARENT_NOTE_ID"
+          title: "Automated Home Lab Report"
+          type: text
+          content: "Successfully published through Ansible and OpenBao."
+        status_code: 201
+      no_log: true

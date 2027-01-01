@@ -1,0 +1,14 @@
+---
+- name: Gather short facts
+  ansible.builtin.setup:
+    gather_subset:
+      - min
+      - network
+      - virtual
+
+- name: Show host identity
+  ansible.builtin.debug:
+    msg: >-
+      {{ inventory_hostname }} addr={{ ansible_host | default(ansible_default_ipv4.address | default('?')) }}
+      vmid={{ proxmox_vmid | default('n/a') }} app={{ app_name | default('n/a') }}
+      kind={{ app_kind | default('n/a') }}

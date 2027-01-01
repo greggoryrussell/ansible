@@ -1,0 +1,7 @@
+---
+- name: Connectivity check (Jenkins agent → guests)
+  hosts: lxc:qemu
+  gather_facts: false
+  tasks:
+    - name: Ping
+      ansible.builtin.ping

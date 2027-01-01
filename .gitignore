@@ -1,0 +1,7 @@
+# ---> Ansible
+*.retry
+.ansible/
+*.log
+.vault_pass
+*.vault
+

@@ -1,0 +1,83 @@
+# Example SSH config aligned with the public inventory placeholders.
+# Copy snippets into ~/.ssh/config and replace HostName / IdentityFile values.
+
+ControlMaster auto
+ControlPath /tmp/ssh_mux_%h_%p_%r
+
+Host *
+	IdentitiesOnly=yes
+
+# === Hypervisor ===
+Host proxbox
+	User root
+	HostName 192.0.2.10
+	Port 22
+	IdentityFile ~/.ssh/proxbox
+
+# === QEMU VMs ===
+Host k3s-master
+	User k3s-admin
+	HostName 192.0.2.105
+	Port 22
+	IdentityFile ~/.ssh/k3s
+
+# === LXC containers ===
+Host forgejo
+	User git
+	HostName 192.0.2.100
+	Port 22
+	IdentityFile ~/.ssh/forgejo-lxc
+
+Host nginx-lxc
+	User root
+	HostName 192.0.2.132
+	Port 22
+	IdentityFile ~/.ssh/lxc-common
+
+Host woodpecker
+	User woody
+	HostName 192.0.2.135
+	Port 22
+	IdentityFile ~/.ssh/lxc-common
+
+# === Network / Infrastructure ===
+Host router
+	User root
+	HostName 192.0.2.1
+	Port 22
+	IdentityFile ~/.ssh/openwrt
+
+Host openwrt-ap
+	User root
+	HostName 198.51.100.1
+	ProxyJump bastion-pi
+
+# === Raspberry Pis ===
+Host kiosk-pi
+	User dietpi
+	HostName 192.0.2.22
+	IdentityFile ~/.ssh/kiosk-pi
+
+Host bastion-pi
+	User dietpi
+	HostName 192.0.2.20
+	Port 22
+	IdentityFile ~/.ssh/bastion-pi
+
+Host dietpi
+	User dietpi
+	HostName 192.0.2.21
+	Port 22
+	IdentityFile ~/.ssh/pi-agent
+
+Host nas-pi
+	User pi
+	Port 22
+	IdentityFile ~/.ssh/nas-pi
+
+# === Jenkins / CI ===
+Host deb-jenkins
+	User jenkins_agent
+	HostName 192.0.2.178
+	Port 22
+	IdentityFile ~/.ssh/jenkins-agent

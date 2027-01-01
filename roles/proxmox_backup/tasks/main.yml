@@ -1,0 +1,49 @@
+---
+# Run on proxbox (or any host with pct/qm/vzdump).
+# Backs up selected guests by inventory host list in proxmox_backup_targets
+# or defaults to the play's host list when delegated.
+
+- name: Require proxmox tools
+  ansible.builtin.command: which vzdump
+  changed_when: false
+
+- name: Build backup target list
+  ansible.builtin.set_fact:
+    _backup_items: "{{ proxmox_backup_targets | default([]) }}"
+
+- name: Fail if no targets
+  ansible.builtin.assert:
+    that:
+      - _backup_items | length > 0
+    fail_msg: >-
+      Set proxmox_backup_targets to a list of
+      {name, vmid, type} dicts (type: lxc|qemu)
+
+- name: Snapshot each guest (fast, local rollback)
+  when: proxmox_backup_method | default('snapshot') == 'snapshot'
+  ansible.builtin.command: >-
+    {{ 'pct' if item.type | default('lxc') == 'lxc' else 'qm' }}
+    snapshot {{ item.vmid }}
+    {{ proxmox_snapshot_prefix }}-{{ ansible_date_time.iso8601_basic_short }}
+    --description "ansible backup of {{ item.name }}"
+  loop: "{{ _backup_items }}"
+  loop_control:
+    label: "{{ item.name }} ({{ item.vmid }})"
+  register: snap_result
+
+- name: vzdump each guest (exportable archive)
+  when: proxmox_backup_method | default('snapshot') == 'vzdump'
+  ansible.builtin.command: >-
+    vzdump {{ item.vmid }}
+    --mode {{ proxmox_vzdump_mode }}
+    --compress {{ proxmox_vzdump_compress }}
+    --storage {{ proxmox_backup_storage }}
+    --notes-template "ansible backup {{ item.name }}"
+  loop: "{{ _backup_items }}"
+  loop_control:
+    label: "{{ item.name }} ({{ item.vmid }})"
+  register: dump_result
+
+- name: Show backup outcome
+  ansible.builtin.debug:
+    msg: "Backup method={{ proxmox_backup_method | default('snapshot') }} targets={{ _backup_items | map(attribute='name') | list }}"

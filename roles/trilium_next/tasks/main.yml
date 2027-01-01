@@ -1,0 +1,28 @@
+# tasks file for trilium_next
+---
+- name: Retrieve Trilium ETAPI token from OpenBao
+  ansible.builtin.set_fact:
+    trilium_api_token: >-
+      {{ lookup(
+        'community.hashi_vault.hashi_vault',
+        trilium_secret_path
+      ) }}
+  no_log: true
+
+- name: Publish note to TriliumNext
+  ansible.builtin.uri:
+    url: "{{ trilium_url }}/etapi/create-note"
+    method: POST
+    headers:
+      Authorization: "{{ trilium_api_token }}"
+      Content-Type: application/json
+    body_format: json
+    body:
+      parentNoteId: "{{ trilium_homelab_parent_note_id }}"
+      title: "{{ trilium_homelab_title }}"
+      type: text
+      content: "{{ trilium_note_content }}"
+    status_code: 201
+    return_content: true
+  register: trilium_create_result
+  no_log: true

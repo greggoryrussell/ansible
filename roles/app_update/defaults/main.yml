@@ -1,0 +1,5 @@
+---
+app_compose_pull: true
+app_health_retries: 10
+app_health_delay: 3
+apt_cache_valid_time: 3600

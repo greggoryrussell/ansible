@@ -1,0 +1,21 @@
+---
+# Optional: configure passwordless sudo for jenkins_agent on a guest.
+# Run once per host as root (e.g. from proxbox pct enter / manual).
+
+- name: Install sudo
+  ansible.builtin.apt:
+    name: sudo
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Allow jenkins_agent passwordless sudo
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/jenkins_agent
+    owner: root
+    group: root
+    mode: "0440"
+    content: |
+      # Managed by Ansible — Jenkins maintenance
+      jenkins_agent ALL=(ALL) NOPASSWD:ALL
+    validate: visudo -cf %s

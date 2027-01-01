@@ -1,0 +1,14 @@
+---
+# Apply dist-upgrade on selected hosts.
+#   ansible-playbook playbooks/apt-upgrade.yml --limit dashy,ntfy
+#   ansible-playbook playbooks/apt-upgrade.yml --limit monitoring -e apt_upgrade=true
+
+- name: APT full upgrade
+  hosts: lxc
+  gather_facts: true
+  become: true
+  vars:
+    apt_upgrade: true
+  roles:
+    - role: common
+    - role: apt_updates

@@ -1,0 +1,45 @@
+---
+# Report systemd / docker compose / HTTP health for an app host
+
+- name: Skip hosts without app_name
+  ansible.builtin.meta: end_host
+  when: app_name is not defined
+
+- name: Systemd unit status
+  when: app_kind | default('') == 'systemd' and app_service is defined
+  ansible.builtin.command: systemctl is-active {{ app_service }}
+  register: app_systemd
+  changed_when: false
+  failed_when: false
+
+- name: Docker compose ps
+  when: app_kind | default('') == 'docker' and app_compose_dir is defined
+  ansible.builtin.command: docker compose ps
+  args:
+    chdir: "{{ app_compose_dir }}"
+  register: app_compose_ps
+  changed_when: false
+  failed_when: false
+
+- name: HTTP health check
+  when: app_health_url is defined
+  ansible.builtin.uri:
+    url: "{{ app_health_url }}"
+    method: GET
+    status_code: [200, 301, 302, 303, 401, 403]
+    validate_certs: false
+    timeout: 10
+  register: app_http
+  failed_when: false
+  changed_when: false
+
+- name: Summarize app status
+  ansible.builtin.debug:
+    msg:
+      host: "{{ inventory_hostname }}"
+      app: "{{ app_name }}"
+      kind: "{{ app_kind | default('unknown') }}"
+      systemd: "{{ app_systemd.stdout | default('n/a') }}"
+      compose: "{{ app_compose_ps.stdout_lines | default(['n/a']) }}"
+      http_status: "{{ app_http.status | default('n/a') }}"
+      http_url: "{{ app_health_url | default('n/a') }}"

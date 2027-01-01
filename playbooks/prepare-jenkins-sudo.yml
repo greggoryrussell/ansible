@@ -1,0 +1,17 @@
+---
+# One-time: grant jenkins_agent passwordless sudo on guests.
+# Must run as a user that already has root (bootstrap).
+#
+# Example from workstation with root key, temporarily override user:
+#   ansible-playbook playbooks/prepare-jenkins-sudo.yml \
+#     --limit dashy \
+#     -e ansible_user=root \
+#     -e ansible_ssh_private_key_file=~/.ssh/some_root_key \
+#     -e ansible_become=false
+
+- name: Prepare jenkins_agent sudo
+  hosts: lxc
+  gather_facts: true
+  become: true
+  roles:
+    - role: jenkins_agent_prep

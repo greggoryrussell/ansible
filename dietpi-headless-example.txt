@@ -1,0 +1,24 @@
+# Minimal dietpi.txt example for headless first boot (WiFi + SSH key login)
+# Place this on the boot partition as dietpi.txt
+
+# --- Network ---
+AUTO_SETUP_NET_WIFI_ENABLED=1
+AUTO_SETUP_NET_ETHERNET_ENABLED=0
+
+# --- SSH ---
+AUTO_SETUP_SSH_SERVER_INDEX=0          # 0 = OpenSSH (recommended)
+AUTO_SETUP_SSH_PUBKEY_ONLY=1           # Force key-only login
+
+# --- Hostname & User ---
+HOSTNAME=example-pi
+AUTO_SETUP_USER_NAME=dietpi
+AUTO_SETUP_USER_PASSWORD=ChangeMeAfterFirstBoot!
+
+# --- First-boot behavior ---
+AUTO_SETUP_INSTALL_SOFTWARE=0          # Don't install extra packages yet
+AUTO_SETUP_REBOOT=0                    # Don't auto-reboot after first run
+
+# --- Optional but recommended: pre-load your SSH public key ---
+# Create the folder ssh/ on the boot partition and put your public key in:
+#   ssh/authorized_keys
+# This allows immediate key-based login without password.

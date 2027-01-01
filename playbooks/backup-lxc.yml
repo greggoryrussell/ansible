@@ -1,0 +1,50 @@
+---
+# Take Proxmox snapshots (default) or vzdump archives.
+# Always executes on inventory host `proxbox`.
+#
+# All LXCs with a vmid:
+#   ansible-playbook playbooks/backup-lxc.yml
+#
+# Selected guests:
+#   ansible-playbook playbooks/backup-lxc.yml -e '{"backup_hosts":["forgejo","grafana"]}'
+#
+# vzdump to storage:
+#   ansible-playbook playbooks/backup-lxc.yml \
+#     -e '{"backup_hosts":["forgejo"],"proxmox_backup_method":"vzdump"}'
+#
+# Requires root SSH to proxbox.
+
+- name: Backup guests on proxbox
+  hosts: proxbox
+  gather_facts: true
+  become: false
+  vars:
+    backup_hosts: []   # empty → all hosts in group lxc that define proxmox_vmid
+  pre_tasks:
+    - name: Resolve inventory names to back up
+      ansible.builtin.set_fact:
+        _backup_names: "{{ backup_hosts if (backup_hosts | length) > 0 else groups['lxc'] }}"
+
+    - name: Reset targets list
+      ansible.builtin.set_fact:
+        proxmox_backup_targets: []
+
+    - name: Append each target
+      ansible.builtin.set_fact:
+        proxmox_backup_targets: >-
+          {{
+            proxmox_backup_targets + [{
+              'name': item,
+              'vmid': hostvars[item].proxmox_vmid,
+              'type': hostvars[item].proxmox_type | default('lxc')
+            }]
+          }}
+      loop: "{{ _backup_names }}"
+      when: hostvars[item].proxmox_vmid is defined
+
+    - name: Show targets
+      ansible.builtin.debug:
+        var: proxmox_backup_targets
+
+  roles:
+    - role: proxmox_backup

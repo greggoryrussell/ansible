@@ -1,0 +1,4 @@
+trilium_homelab_parent_note_id: "REPLACE_WITH_PARENT_NOTE_ID"
+trilium_homelab_title: "Homelab Operations"
+trilium_url: "https://trilium.example.com"
+trilium_secret_path: "kv/data/TriliumNext-ETAPI:Ansible"

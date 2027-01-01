@@ -1,0 +1,54 @@
+---
+# Debian/Ubuntu package maintenance
+
+- name: Assert apt-based host
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == "Debian"
+    fail_msg: "apt_updates role only supports Debian-family hosts"
+    quiet: true
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ apt_cache_valid_time | int }}"
+
+- name: List upgradable packages
+  ansible.builtin.shell: |
+    set -o pipefail
+    apt list --upgradable 2>/dev/null | tail -n +2 || true
+  args:
+    executable: /bin/bash
+  register: apt_upgradable
+  changed_when: false
+
+- name: Show pending upgrades
+  ansible.builtin.debug:
+    msg: "{{ apt_upgradable.stdout_lines | default([]) }}"
+
+- name: Count pending upgrades
+  ansible.builtin.set_fact:
+    apt_pending_count: "{{ (apt_upgradable.stdout_lines | default([])) | length }}"
+
+- name: Report pending count
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} has {{ apt_pending_count }} upgradable package(s)"
+
+- name: Apply upgrades
+  when: apt_upgrade | bool
+  block:
+    - name: Upgrade all packages
+      ansible.builtin.apt:
+        upgrade: dist
+        update_cache: false
+
+    - name: Autoremove unused dependencies
+      when: apt_autoremove | bool
+      ansible.builtin.apt:
+        autoremove: true
+        purge: true
+
+    - name: Autoclean package cache
+      when: apt_autoclean | bool
+      ansible.builtin.apt:
+        autoclean: true

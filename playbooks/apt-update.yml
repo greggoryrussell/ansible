@@ -1,0 +1,14 @@
+---
+# Refresh apt cache and list pending upgrades (no install).
+#   ansible-playbook playbooks/apt-update.yml
+#   ansible-playbook playbooks/apt-update.yml --limit monitoring
+
+- name: APT cache update + pending report
+  hosts: lxc
+  gather_facts: true
+  become: true
+  vars:
+    apt_upgrade: false
+  roles:
+    - role: common
+    - role: apt_updates
