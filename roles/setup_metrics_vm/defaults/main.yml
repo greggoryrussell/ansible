@@ -1,0 +1,21 @@
+---
+# defaults file for setup_metrics_vm
+system_d: '/etc/systemd/system'
+
+
+# Grafana #
+grafana_ver: 10.4.1
+GRAFANA_LOG_DIR: /var/log/grafana
+GRAFANA_CONF_DIR: /etc/grafana/conf
+GRAFANA_DATA_DIR: /var/lib/grafana
+GRAFANA_PROVISIONING_DIR: "{{ GRAFANA_CONF_DIR }}/provisioning"
+
+# PROMETHEUS
+PROM_VER: 2.51.1
+PROM_DL: https://github.com/prometheus/prometheus/releases/download/v{{ PROM_VER }}/prometheus-{{ PROM_VER }}/.linux-amd64.tar.gz
+PROM_DIR: /etc/prometheus
+
+# Grafana admin password — resolve from OpenBao/Vault; do not commit secrets.
+# grafana_admin_password_path: "kv/data/observability/grafana:admin_password"
+# grafana_admin_password: "{{ lookup('community.hashi_vault.hashi_vault', grafana_admin_password_path) }}"
+grafana_admin_password: "CHANGE_ME_VIA_OPENBAO"

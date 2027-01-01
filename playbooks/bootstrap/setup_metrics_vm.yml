@@ -1,0 +1,4 @@
+---
+- hosts: vms
+  roles:
+    - role: setup_metrics_vm

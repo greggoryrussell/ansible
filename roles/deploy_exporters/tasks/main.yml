@@ -1,0 +1,13 @@
+---
+# tasks file for deploy_exporters
+- name: Deploy node_exporter
+  include_tasks: 
+    file: node_exporter.yml
+
+- name: Deploy promtail
+  include_tasks: 
+    file: promtail.yml
+
+- name: Run Grafana Provisioning Role
+  ansible.builtin.include_role: 
+    name: "../roles/provision_grafana"

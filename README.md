@@ -22,6 +22,13 @@ roles/
   proxmox_backup/             # pct/qm snapshot or vzdump (on proxbox)
   jenkins_agent_prep/         # NOPASSWD sudo for jenkins_agent
   trilium_next/               # publish notes via Trilium ETAPI + Vault/OpenBao
+  setup_prometheus/           # install Prometheus binary + unit
+  setup_loki/                 # install Loki
+  setup_metrics_vm/           # Grafana + related metrics host setup
+  deploy_exporters/           # node_exporter + promtail
+  provision_grafana/          # Grafana datasource provisioning
+  deploy_forgejo/             # Forgejo binary install
+  deploy_*_sites/             # nginx site tiers (prod/stage/vm examples)
 playbooks/
   ping.yml
   apt-update.yml
@@ -32,6 +39,10 @@ playbooks/
   prepare-jenkins-sudo.yml
   test-trilium-role.yml
   trilium-next-smoketest.yml
+  bootstrap/                  # provisioning playbooks (see bootstrap/README.md)
+inventory/
+  hosts.yaml                  # day-2 LXC/VM example inventory
+  bootstrap-example.yaml      # example hosts for bootstrap roles
 ```
 
 Legacy files (`inv.ini`, example SSH config, …) remain as reference; **prefer `inventory/hosts.yaml`**.

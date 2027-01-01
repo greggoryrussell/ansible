@@ -1,0 +1,29 @@
+############################################
+# This config is managed by Ansible.       #
+# This site was deployed with the Flask    #
+# and Gunicorn nginx template.             #    
+############################################
+server {
+        listen {{ site_port }};
+        listen [::]:{{ site_port }};
+        root /var/www/stage.{{ domain_name.key }};
+        index index.html index.htm;
+        server_name "stage.{{ domain_name.key }}";
+        access_log /var/log/nginx/stage.{{ domain_name.key }}/access.log;
+        error_log /var/log/nginx/stage.{{ domain_name.key }}/errors.log error;
+        
+        ## /html ##
+        location / {
+                #root /var/www/stage.{{ domain_name.key }}/html;
+                include proxy_params;
+                proxy_pass http://0.0.0.0:{{ domain_name.value.gunicorn_port }};
+        }
+        ## Favicon ##
+        location = /favicon.ico {
+                alias /var/www/stage.{{ domain_name.key }}/_static/img/favicon.ico;
+        }
+        ### Static Files ###
+        location ~ \.({{static_files.keys()|join("|")}}) {
+                root /var/www/stage.{{ domain_name.key }}/_static/;
+        }
+}

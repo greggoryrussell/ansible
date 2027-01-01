@@ -1,0 +1,83 @@
+- name: Make log directory for the site 
+  ansible.builtin.file:
+    dest: "/var/log/nginx/stage.{{ domain_name.key }}"
+    state: directory
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+
+- name: Template out NGINX config for default deployment
+  template:
+    src: stage-nginx-conf.j2
+    dest: "{{ nginx_path }}/sites-available/stage.{{ domain_name.key }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+  when: domain_name.value.deployment == "default_deploy.yml"
+  
+- name: Template out NGINX config for Sphinx Deployment
+  template:
+    src: stage-sphinx-nginx-conf.j2
+    dest: "{{ nginx_path }}/sites-available/stage.{{ domain_name.key }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+  when: domain_name.value.deployment == "deploy_sphinx.yml"
+
+- name: Template out NGINX config for Flask and Gunicorn Deployment
+  template:
+    src: stage-flask-gunicorn-nginx-conf.j2
+    dest: "{{ nginx_path }}/sites-available/stage.{{ domain_name.key }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"
+
+- name: Symlink the site to enable it
+  file:
+    state: link
+    src: "{{ nginx_path }}/sites-available/stage.{{ domain_name.key }}"
+    dest: "{{ nginx_path }}/sites-enabled/stage.{{ domain_name.key }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+
+- name: Ensure docroot exists
+  ansible.builtin.file:
+    path: "{{ html_dir }}"
+    recurse: yes
+    owner: root
+    group: root
+    state: directory
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+
+- name: Ensure _static/img exists
+  ansible.builtin.file:
+  # Add _static/img recursively, two birds with one stone
+    path: "{{ static_dir }}/img"
+    recurse: yes
+    owner: root
+    group: root
+    state: directory
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+
+- name: Print helper message
+  debug: 
+    msg: "stage.{{ domain_name.key }} prepped. "
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+  notify: 
+    - NGINX Syntax Check

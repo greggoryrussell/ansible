@@ -1,0 +1,22 @@
+[Unit]
+Description=Grafana Server
+Documentation=http://docs.grafana.org
+Wants=network-online.target
+After=network-online.target
+StartLimitBurst=3
+
+[Service]
+#EnvironmentFile=/etc/grafana
+User=grafana
+Group=grafana
+Type=simple
+Restart=on-failure
+WorkingDirectory=/etc/grafana
+RuntimeDirectory=grafana
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/grafana server --config={{ GRAFANA_CONF_DIR }}/grafana.ini cfg:default.paths.logs={{ GRAFANA_LOG_DIR }} cfg:default.paths.data={{ GRAFANA_DATA_DIR }} cfg:default.paths.plugins={{ GRAFANA_DATA_DIR }}/plugins cfg:default.paths.provisioning={{ GRAFANA_PROVISIONING_DIR }}
+
+# If for some reason you want to use the defaults instead
+#ExecStart=/usr/bin/grafana server --config={{ GRAFANA_CONF_DIR }}/defaults.ini cfg:default.paths.logs={{ GRAFANA_LOG_DIR }} cfg:default.paths.data={{ GRAFANA_DATA_DIR }} cfg:default.paths.plugins={{ GRAFANA_DATA_DIR }}/plugins cfg:default.paths.provisioning={{ GRAFANA_PROVISIONING_DIR }}
+[Install]
+WantedBy=multi-user.target

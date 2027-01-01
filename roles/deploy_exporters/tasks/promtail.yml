@@ -1,0 +1,74 @@
+############
+# Promtail #
+############
+- name: Ensure group "promtail" exists
+  ansible.builtin.group:
+    name: promtail
+    state: present
+  become: true
+
+- name: Add "promtail" user
+  ansible.builtin.user:
+    name: promtail
+    group: promtail
+    shell: /bin/nologin
+    comment: promtail User. Managed by Ansible.
+    home: "{{ promtail_home }}"
+    create_home: true
+  become: true
+
+- name: Download promtail binary
+  get_url:
+    url: "{{ promtail_dl }}"
+    dest: /tmp/
+  become: true
+
+- name: Extract promtail
+  unarchive:
+    src: "/tmp/promtail-linux-amd64.zip"
+    dest: "/tmp/"
+    remote_src: true
+  become: true
+
+- name: Move promtail binary to /usr/bin
+  shell:
+    cmd: "mv /tmp/promtail-linux-amd64 /usr/bin/"
+  become: true
+
+- name: Template out systemd service for promtail
+  template:
+    src: promtail.service.j2
+    dest: "{{ system_d }}/promtail.service"
+  become: true
+
+- name: Template out promtail config
+  template:
+    src: promtail.yml.j2
+    dest: "{{ promtail_home }}/promtail.yml"
+  become: true
+
+- name: Fix Perms
+  shell:
+    cmd: "chown promtail:promtail -R {{ promtail_home }}"
+  become: yes
+
+- name: Ensure 'acl' package exists
+  apt:
+    name: acl
+    state: present
+  become: yes
+    
+- name: Set facl for promtail access
+  shell:
+    cmd: setfacl -R -m g:promtail:rwx "{{ item }}"
+  loop:
+    - /var/log
+  become: true
+
+- name: Start and Enable promtail
+  ansible.builtin.systemd:
+    name: promtail
+    state: started
+    enabled: true
+    daemon_reload: true
+  become: yes

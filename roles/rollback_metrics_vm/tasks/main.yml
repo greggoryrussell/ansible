@@ -1,0 +1,68 @@
+---
+# tasks file for rollback_metrics_vm 
+############### 
+### GRAFANA ###
+############### 
+- name: Check if Grafana systemd service exists
+  ansible.builtin.stat:
+    path: "{{ system_d }}/grafana.service"
+  register: GRAFANA_SERVICE
+
+- name: Uninstall Grafana
+  ansible.builtin.include_tasks: rollback_grafana.yml
+  when: GRAFANA_SERVICE.stat.exists
+
+################## 
+### PROMETHEUS ###
+################## 
+#- name: Check if Prometheus systemd service exists
+#ansible.builtin.stat:
+#path: "{{ system_d }}/prometheus.service"
+#register: PROMETHEUS_SERVICE
+#
+#- name: Start and Enable Prometheus
+#ansible.builtin.systemd_service:
+#name: prometheus
+#state: started
+#enabled: true
+#when: PROMETHEUS_SERVICE.stat.exists
+# 
+#- name: Install Prometheus
+#ansible.builtin.include_tasks: setup_prometheus.yml
+#when: not PROMETHEUS_SERVICE.stat.exists
+################# 
+#### PROMTAIL ###
+################# 
+#- name: Check if Promtail systemd service exists
+#ansible.builtin.stat:
+#path: "{{ system_d }}/promtail.service"
+#register: PROMTAIL_SERVICE
+#
+#- name: Start and Enable Promtail
+#ansible.builtin.systemd_service:
+#name: prometheus
+#state: started
+#enabled: true
+#when: PROMTAIL_SERVICE.stat.exists
+# 
+#- name: Install Promtail
+#ansible.builtin.include_tasks: setup_promtail.yml
+#when: not PROMTAIL_SERVICE.stat.exists
+#########
+## LOKI #
+#########
+#- name: Check if Loki systemd service exists
+#ansible.builtin.stat:
+#path: "{{ system_d }}/loki.service"
+#register: LOKI_SERVICE
+#
+#- name: Start and Enable Loki
+#ansible.builtin.systemd_service:
+#name: loki
+#state: started
+#enabled: true
+#when: LOKI_SERVICE.stat.exists
+# 
+#- name: Install Loki
+#ansible.builtin.include_tasks: setup_loki.yml
+#when: not LOKI_SERVICE.stat.exists

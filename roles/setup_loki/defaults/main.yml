@@ -1,0 +1,8 @@
+---
+# defaults file for setup_loki
+system_d: /etc/systemd/system
+loki_dir: /opt/loki
+loki_ver: 3.0.0
+loki_dl: "https://github.com/grafana/loki/releases/download/v{{ loki_ver }}/loki-linux-amd64.zip"
+# NOTE: loki_port and alert_manager_port are defined in the inventory.yml file. 
+loki_data: /var/lib/loki

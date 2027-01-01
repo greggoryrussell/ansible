@@ -1,0 +1,4 @@
+---
+- hosts: vms
+  roles:
+    - role: deploy_prod_sites

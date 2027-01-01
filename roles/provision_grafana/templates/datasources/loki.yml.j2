@@ -1,0 +1,10 @@
+apiVersion: 1
+
+datasources:
+  - name: Loki on {{ ansible_host }}
+    type: loki
+    access: proxy
+    url: http://{{ ansible_host }}:{{ loki_port }}
+    jsonData:
+      timeout: 60
+      maxLines: 1000

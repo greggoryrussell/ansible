@@ -1,0 +1,47 @@
+---
+# tasks file for deploy_staging_sites
+- name: Gather the package facts
+  ansible.builtin.package_facts:
+    manager: auto
+
+- name: Print the package facts
+  ansible.builtin.debug:
+    var: ansible_facts.packages
+
+- name: Check whether nginx is installed
+  ansible.builtin.debug:
+    msg: "{{ ansible_facts.packages['nginx'] | length }} versions of nginx are installed!"
+  when: "'nginx' in ansible_facts.packages"
+
+- name: Install nginx package
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+  when: "'nginx' not in ansible_facts.packages"
+  become: yes
+
+- name: Install venv + pip packages
+  ansible.builtin.apt:
+    name: "{{ item }}"
+    state: present
+  when: "'{{ item }}' not in ansible_facts.packages"
+  become: yes
+  loop:
+    - python3-venv
+    - python3-pip
+  
+
+- name: Import Tasks
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop: 
+    - nginx.yml
+    - site_files.yml
+    - permissions.yml
+
+# - name: Curl the site(s)
+#   ansible.builtin.uri:
+#     url: "http://vm.{{ domain_name.key }}"
+#   loop: "{{ q('dict', domains) }}"
+#   loop_control:
+#     loop_var: domain_name
+#   delegate_to: 127.0.0.1

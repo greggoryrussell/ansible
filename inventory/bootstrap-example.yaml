@@ -1,0 +1,79 @@
+---
+# Example inventory for bootstrap / provisioning roles.
+# Addresses use RFC 5737 documentation ranges (placeholders, not real lab IPs).
+# Secrets (SSH passwords, API tokens) stay out of git — inject via OpenBao/Vault
+# or SSH keys. See group_vars / role defaults for lookup path placeholders.
+
+pi_git:
+  hosts:
+    pi-git-main:
+      ansible_host: 192.0.2.20
+
+raspberry_pis:
+  hosts:
+    pi-git-main:
+      node_exporter_port: 9100
+    pi-metrics:
+      is_prometheus_host: true
+      is_loki_host: true
+      is_grafana_host: true
+      prometheus_port: 9090
+      loki_port: 3100
+      alert_manager_port: 9093
+      node_exporter_port: 9100
+    dietpi:
+      ansible_host: 192.0.2.21
+      node_exporter_port: 9100
+  vars:
+    is_grafana_host: false
+    is_prometheus_host: false
+    node_exporter_endpoint: /metrics
+    is_loki_host: false
+    loki_port: 3100
+    promtail_port: 9080
+
+# Public/edge host example
+digital_ocean:
+  hosts:
+    edge-vps:
+      ansible_host: 203.0.113.10
+
+# App / site-test VMs
+new_vms:
+  hosts:
+    app-vm:
+      ansible_host: 192.0.2.50
+
+old_vms:
+  hosts:
+    ubuntu_test:
+      ansible_user: testadmin
+      ansible_port: 30022
+      ansible_host: 127.0.0.1
+      # Prefer key auth. If password auth is required, resolve from OpenBao:
+      # ansible_password: "{{ lookup('community.hashi_vault.hashi_vault', 'kv/data/ansible/ubuntu_test:password') }}"
+      ansible_ssh_private_key_file: ~/.ssh/ubuntu_test
+    metrics_vm:
+      ansible_user: metricsadmin
+      ansible_port: 30022
+      ansible_host: 127.0.0.2
+      ansible_ssh_private_key_file: ~/.ssh/metrics_vm
+      is_grafana_host: true
+      is_prometheus_host: true
+      is_loki_host: true
+      alert_manager_port: 9093
+  vars:
+    is_grafana_host: false
+    is_prometheus_host: false
+    prometheus_port: 9090
+    is_loki_host: false
+    loki_port: 3100
+    node_exporter_port: 9100
+    promtail_port: 9080
+    node_exporter_endpoint: /metrics
+
+# Convenience aliases used by playbooks
+vms:
+  children:
+    new_vms:
+    old_vms:

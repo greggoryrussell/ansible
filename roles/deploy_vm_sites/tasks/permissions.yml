@@ -1,0 +1,10 @@
+- name: Set permissions
+  shell: 
+    cmd: "chown www-data:adm -R {{item}}"
+  loop:
+    - /var/log/nginx
+    - /var/www
+    - /etc/nginx/sites-enabled
+    - /etc/nginx/sites-available
+  become: true
+  become_user: root

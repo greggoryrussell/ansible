@@ -1,0 +1,21 @@
+---
+# defaults file for provision_grafana
+GRAFANA_LOG_DIR: /var/log/grafana
+GRAFANA_CONF_DIR: /etc/grafana/conf
+GRAFANA_DATA_DIR: /var/lib/grafana
+GRAFANA_PROVISIONING_DIR: "{{ GRAFANA_CONF_DIR }}/provisioning"
+
+# Datasource connection placeholders (non-secret).
+graphite_url: "192.0.2.130"
+graphite_port: 8080
+graphite_user: "grafana"
+
+# Secrets: do not commit. Resolve from OpenBao/Vault when configured, e.g.:
+#   export BAO_ADDR=https://secrets.example.com
+#   export VAULT_ADDR=$BAO_ADDR
+# graphite_pass_path: "kv/data/observability/graphite:password"
+# graphite_pass: "{{ lookup('community.hashi_vault.hashi_vault', graphite_pass_path) }}"
+#
+# Until OpenBao is wired, override at runtime:
+#   -e graphite_pass='...'   # prefer CI secret / Bao over shell history
+graphite_pass: ""

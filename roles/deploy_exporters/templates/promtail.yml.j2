@@ -1,0 +1,34 @@
+# Promtail config — endpoints and log jobs driven by role/inventory vars.
+# No hardcoded lab IPs or personal domains.
+server:
+  http_listen_port: {{ promtail_port }}
+  grpc_listen_port: {{ promtail_grpc_port | default(9097) }}
+
+positions:
+  filename: {{ promtail_positions_file | default('/tmp/positions.yaml') }}
+
+clients:
+  - url: '{{ loki_push_url }}'
+
+scrape_configs:
+  - job_name: system
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: varlogs
+          __path__: /var/log/*log
+          host: {{ inventory_hostname }}
+
+{% if promtail_nginx_jobs | default([]) | length > 0 %}
+  - job_name: nginx
+    static_configs:
+{% for job in promtail_nginx_jobs %}
+      - targets:
+          - localhost
+        labels:
+          job: {{ job.name }}
+          __path__: {{ job.path }}
+          host: {{ inventory_hostname }}
+{% endfor %}
+{% endif %}

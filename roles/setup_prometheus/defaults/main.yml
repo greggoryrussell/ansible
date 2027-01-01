@@ -1,0 +1,8 @@
+---
+# defaults file for setup_prometheus
+system_d: /etc/systemd/system
+prometheus_dir: /opt/prometheus
+prom_ver: 2.55.0
+prometheus_dl: https://github.com/prometheus/prometheus/releases/download/v{{ prom_ver }}/prometheus-{{ prom_ver }}.linux-{{ ansible_architecture }}.tar.gz
+prometheus_dl_arm7: "https://github.com/prometheus/prometheus/releases/download/v{{ prom_ver }}/prometheus-{{ prom_ver }}.linux-armv7.tar.gz"
+

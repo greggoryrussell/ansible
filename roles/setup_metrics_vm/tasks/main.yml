@@ -1,0 +1,114 @@
+---
+# tasks file for setup_metrics_vm
+- name: Gather systemd service facts
+  service_facts:
+  register: service_state
+############### 
+### GRAFANA ###
+############### 
+- name: Check if Grafana systemd service exists
+  ansible.builtin.stat:
+    path: "{{ system_d }}/grafana.service"
+  register: grafana_service
+  when: is_grafana_host
+
+    #    - "{{ grafana_service }}" 
+
+- name: Grafana Systemd check
+  block:
+    - name: Start and Enable Grafana
+      ansible.builtin.systemd_service:
+        name: grafana
+        state: started
+        enabled: true
+        daemon_reload: true
+      when: 
+        - is_grafana_host
+      #    - grafana_service.stat.exists or grafana_service != None
+        - service_state.ansible_facts.services['grafana.service'].state == 'stopped'
+      become: true
+  rescue:
+    - name: Does this rescue fix the issue?
+      debug:
+        msg: "Testing"
+
+
+### INSTALL GRAFANA IF NOT FOUND ###
+- name: Install Grafana
+  ansible.builtin.include_tasks: setup_grafana.yml
+  when:  is_grafana_host and not grafana_service['stat']['exists']
+
+- name: Run Grafana Provisioning Role
+  ansible.builtin.include_role: 
+    name: "../roles/provision_grafana"
+  when: 
+    - is_grafana_host
+    - grafana_service.stat.exists
+    - service_state.ansible_facts.services['grafana.service'].state != 'running'
+
+################## 
+### PROMETHEUS ###
+################## 
+- name: Check if Prometheus systemd service exists
+  ansible.builtin.stat:
+    path: "{{ system_d }}/prometheus.service"
+  register: PROMETHEUS_SERVICE
+  when: is_prometheus_host
+
+- name: Start and Enable Prometheus
+  ansible.builtin.systemd_service:
+    name: prometheus
+    state: started
+    enabled: true
+  when: 
+    - is_prometheus_host 
+    - PROMETHEUS_SERVICE.stat.exists
+  become: true
+
+- name: Run Prometheus Setup Role
+  ansible.builtin.include_role: 
+    name: "../roles/setup_prometheus"
+  when:
+    - is_prometheus_host
+    - not PROMETHEUS_SERVICE.stat.exists
+########
+# LOKI #
+########
+- name: Check if Loki systemd service exists
+  ansible.builtin.stat:
+    path: "{{ system_d }}/loki.service"
+  register: LOKI_SERVICE
+
+- name: Start and Enable Loki
+  ansible.builtin.systemd_service:
+    name: loki
+    state: started
+    enabled: true
+  when: LOKI_SERVICE.stat.exists
+  become: true
+  
+- name: Run Loki Setup Role
+  ansible.builtin.include_role: 
+    name: "../roles/setup_loki"
+  when:
+    - is_loki_host
+    - not LOKI_SERVICE.stat.exists
+################ 
+### PROMTAIL ###
+################ 
+- name: Check if Promtail systemd service exists
+  ansible.builtin.stat:
+    path: "{{ system_d }}/promtail.service"
+  register: PROMTAIL_SERVICE
+
+- name: Start and Enable Promtail
+  ansible.builtin.systemd_service:
+    name: prometheus
+    state: started
+    enabled: true
+  when: PROMTAIL_SERVICE.stat.exists
+  become: true
+  
+- name: Install Promtail
+  ansible.builtin.include_tasks: setup_promtail.yml
+  when: not PROMTAIL_SERVICE.stat.exists

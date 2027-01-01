@@ -1,0 +1,33 @@
+- name: Ensure /src exists for website git clones
+  ansible.builtin.file:
+    path: /src
+    recurse: yes
+    owner: root
+    group: root
+    state: directory
+  become: true
+  become_user: root
+
+- name: Clone site repo
+  ansible.builtin.git:
+    repo: "{{ website_repo }}"
+    dest: "/tmp/{{ domain_name.key }}"
+    version: prod
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+
+- name: Move cloned site to /src
+  ansible.builtin.shell: 
+    cmd: "rm -rf /src/{{ domain_name.key }} && mv /tmp/{{ domain_name.key }} /src/{{ domain_name.key }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+  become_user: root
+
+- name: Load deployment tasks
+  ansible.builtin.include_tasks: "{{ domain_name.value.deployment }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name  

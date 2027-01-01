@@ -1,0 +1,5 @@
+---
+# Run this role whenever a metric file or endpoint is changed
+- hosts: vms
+  roles:
+    - role: provision_grafana

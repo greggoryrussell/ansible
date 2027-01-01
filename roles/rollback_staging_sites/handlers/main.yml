@@ -1,0 +1,17 @@
+---
+# handlers file for rollback_staging_sites
+- name: NGINX Syntax Check
+  command:
+    cmd: nginx -t
+  become: true
+  listen: Restart NGINX
+
+- name: Restart NGINX
+  service:
+    name: nginx
+    state: restarted
+  become: true
+  
+- name: Reload Systemd Daemons
+  command: systemctl daemon-reload
+  become: true

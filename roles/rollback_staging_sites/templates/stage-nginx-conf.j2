@@ -1,0 +1,19 @@
+#####################################
+# This config is managed by Ansible #
+#####################################
+server {
+        listen {{ site_port }};
+        listen [::]:{{ site_port }};
+        root /var/www/stage.{{ domain_name.key }}/html;
+        index index.html index.htm;
+        server_name "stage.{{ domain_name.key }}";
+        location / {
+                try_files $uri $uri/ =404;
+        }
+        location = /favicon.ico {
+                alias /var/www/stage.{{ domain_name.key }}/_static/img/favicon.ico;
+        }
+        location ~ \.(png|ico|jpg|jpeg) {
+                root /var/www/stage.{{ domain_name.key }}/_static;
+        }
+}

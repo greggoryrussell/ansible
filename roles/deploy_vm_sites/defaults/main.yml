@@ -1,0 +1,54 @@
+---
+# defaults file for deploy_vm_sites
+#
+# Example domain map — multi-site deploy shapes (static / Flask / Sphinx).
+# Replace with your real domains before use.
+tier: vm
+nginx_path: /etc/nginx
+site_port: 80
+
+domains:
+  example.com:
+    deployment: default_deploy.yml
+  blog.example.com:
+    deployment: deploy_flask_and_gunicorn.yml
+    database: sqlite
+    app_name: blog
+    gunicorn_port: 5001
+  docs.example.com:
+    deployment: deploy_sphinx.yml
+
+doc_root: /var/www/vm.{{ domain_name.key }}
+html_dir: "{{ doc_root }}/html"
+static_dir: "{{ doc_root }}/_static"
+
+# SSH clone source for site content.
+# Your Gitea / Forgejo / GitHub / GitLab / etc. (SSH remote form):
+website_git_host: "git.example.com"
+website_git_ns: "websites"
+website_repo: "git@{{ website_git_host }}:{{ website_git_ns }}/{{ domain_name.key }}.git"
+
+# Optional OpenBao/Vault paths (unset = no lookup):
+# website_deploy_key_path: "kv/data/ansible/website_deploy_key:private_key"
+
+static_files:
+  css:
+    destination: 'css'
+  jpeg:
+    destination: 'img'
+  jpg:
+    destination: 'img'
+  js:
+    destination: 'js'
+  ico:
+    destination: 'img'
+  png:
+    destination: 'img'
+  pdf:
+    destination: 'pdf'
+  woff:
+    destination: 'fonts'
+  woff2:
+    destination: 'fonts'
+gunicorn_user: root
+gunicorn_group: root
