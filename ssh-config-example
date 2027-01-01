@@ -12,7 +12,7 @@ Host proxbox
 	User root
 	HostName 192.0.2.10
 	Port 22
-	IdentityFile ~/.ssh/proxbox
+	IdentityFile ~/.ssh/proxmox
 
 # === QEMU VMs ===
 Host k3s-master
