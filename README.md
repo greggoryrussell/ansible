@@ -28,7 +28,8 @@ roles/
   deploy_exporters/           # node_exporter + promtail
   provision_grafana/          # Grafana datasource provisioning
   deploy_forgejo/             # Forgejo binary install
-  deploy_*_sites/             # nginx site tiers (prod/stage/vm examples)
+  deploy_sites/               # multi-tier nginx sites (static/flask/sphinx)
+  rollback_sites/             # teardown companion for deploy_sites
 playbooks/
   ping.yml
   apt-update.yml

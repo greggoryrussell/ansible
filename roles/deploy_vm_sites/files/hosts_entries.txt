@@ -1,6 +1,0 @@
-# Example /etc/hosts entries for VM-tier site testing (loopback).
-# Placeholder example domains — not production hostnames.
-
-127.0.0.1   vm.example.com
-127.0.0.1   vm.blog.example.com
-127.0.0.1   vm.docs.example.com

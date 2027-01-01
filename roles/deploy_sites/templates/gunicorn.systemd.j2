@@ -1,0 +1,13 @@
+[Unit]
+Description=Gunicorn instance serving {{ site_vhost }}. Deployed via Ansible.
+After=network.target
+
+[Service]
+User={{ gunicorn_user }}
+Group={{ gunicorn_group }}
+WorkingDirectory={{ doc_root }}
+Environment="PATH={{ doc_root }}/venv/bin"
+ExecStart={{ doc_root }}/venv/bin/gunicorn -w 3 --bind 0.0.0.0:{{ domain_name.value.gunicorn_port }} {{ domain_name.value.app_name }}:app
+
+[Install]
+WantedBy=multi-user.target

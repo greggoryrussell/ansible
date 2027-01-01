@@ -1,0 +1,3 @@
+---
+- name: Roll back deployed sites for this tier
+  ansible.builtin.include_tasks: rollback_sites.yml

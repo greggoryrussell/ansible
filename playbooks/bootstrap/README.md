@@ -28,6 +28,11 @@ export ANSIBLE_HASHI_VAULT_TOKEN_FILE=".vault-token"
 
 ## Site deploys
 
-`deploy_*_sites` roles use example domains (`example.com`, `blog.example.com`,
-`docs.example.com`). Point `website_git_host` at your Gitea / Forgejo / GitHub /
-GitLab / etc.
+Use the unified `deploy_sites` role (and `rollback_sites`) with `tier=prod|stage|vm`.
+Example domains: `example.com`, `blog.example.com`, `docs.example.com`.
+Point `website_git_host` at your Gitea / Forgejo / GitHub / GitLab / etc.
+
+```bash
+ansible-playbook -i inventory/bootstrap-example.yaml \
+  playbooks/bootstrap/deploy_sites.yml -e tier=stage
+```

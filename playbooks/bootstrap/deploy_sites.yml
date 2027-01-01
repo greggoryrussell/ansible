@@ -1,0 +1,7 @@
+---
+# Multi-tier site deploy. Override tier: prod | stage | vm
+#   ansible-playbook -i inventory/bootstrap-example.yaml playbooks/bootstrap/deploy_sites.yml -e tier=prod
+- hosts: vms:digital_ocean
+  gather_facts: true
+  roles:
+    - role: deploy_sites

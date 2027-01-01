@@ -1,6 +1,0 @@
-# Example /etc/hosts entries for local resolution of tier-prefixed sites.
-# Placeholder IPv4 only (RFC 5737). Replace with your real targets.
-
-192.0.2.171   prod.example.com
-192.0.2.171   prod.blog.example.com
-192.0.2.171   prod.docs.example.com

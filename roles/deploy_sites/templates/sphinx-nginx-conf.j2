@@ -1,0 +1,34 @@
+############################################
+# Managed by Ansible (deploy_sites role)   #
+# Deployment: Sphinx static docs           #
+############################################
+server {
+        listen {{ site_port }};
+        listen [::]:{{ site_port }};
+        root {{ html_dir }};
+        index index.html index.htm;
+        server_name "{{ site_vhost }}";
+        access_log /var/log/nginx/{{ site_vhost }}/access.log;
+        error_log /var/log/nginx/{{ site_vhost }}/errors.log error;
+        location / {
+                try_files $uri $uri/ =404;
+        }
+        location = /favicon.ico {
+                alias {{ static_dir }}/img/favicon.ico;
+        }
+        location ~/_static/(.*\.css)$ {
+                alias {{ static_dir }}/css/$1;
+        }
+        location ~/_static/(.*\.js)$ {
+                alias {{ static_dir }}/js/$1;
+        }
+        location ~/_static/(.*\.woff)$ {
+                alias {{ static_dir }}/fonts/$1;
+        }
+        location ~/_static/(.*\.woff2)$ {
+                alias {{ static_dir }}/fonts/$1;
+        }
+        location ~/_images/(.*\.png)$ {
+                alias {{ static_dir }}/img/$1;
+        }
+}
