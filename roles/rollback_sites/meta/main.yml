@@ -1,0 +1,7 @@
+galaxy_info:
+  author: portfolio-example
+  description: Rollback companion for deploy_sites
+  license: BSD
+  min_ansible_version: "2.14"
+
+dependencies: []

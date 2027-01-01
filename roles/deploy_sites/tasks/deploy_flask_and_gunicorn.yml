@@ -1,0 +1,178 @@
+- name: deploy_flask_and_gunicorn.yml activated
+  debug:
+    msg: "Flask and Gunicorn deployment task ran for {{ domain_name.key }}."
+
+- name: Prep docroot folders for Flask app
+  ansible.builtin.file:
+    state: directory
+    dest: "{{ doc_root }}/{{ folder }}"
+    recurse: true
+  loop:
+    - app/templates
+    - db
+    - _static
+    #- html
+    - venv
+  loop_control:
+    loop_var: folder
+  become: yes
+
+- name: Transfer requirements.txt to docroot
+  ansible.builtin.shell:
+    cmd: "mv /src/{{ domain_name.key }}/requirements.txt {{ doc_root }}/"
+  become: true
+
+- name: Transfer app script
+  shell:
+    chdir: /src/{{ domain_name.key }}
+    cmd: "mv {{ domain_name.value.app_name }}.py {{ doc_root }}/"
+  become: yes
+
+- name: Transfer config script
+  shell:
+    chdir: /src/{{ domain_name.key }}
+    cmd: "mv config.py {{ doc_root }}/"
+  become: yes
+
+
+- name: Transfer app dir
+  shell:
+    chdir: /src/{{ domain_name.key }}
+    cmd: "mv app/* {{ doc_root }}/app/"
+  become: yes
+
+- name: Transfer migrations dir
+  shell:
+    chdir: /src/{{ domain_name.key }}
+    cmd: "mv migrations {{ doc_root }}/migrations"
+  become: yes
+
+- name: Transfer Static Content where Appropriate
+  block:
+    - name: Stat images
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/img"
+      register: img_check
+
+    - name: Stat pdfs
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/pdf"
+      register: pdf_check
+
+    - name: Stat CSS
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/css"
+      register: css_check
+
+    - name: Stat JS
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/js"
+      register: js_check
+
+    - name: Stat Fonts
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/fonts"
+      register: fonts_check
+
+    - name: Make images dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/img/"
+        state: directory
+      become: yes
+      when: img_check.stat.exists
+
+    - name: Make pdf dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/pdf/"
+        state: directory
+      become: yes
+      when: pdf_check.stat.exists
+
+    - name: Make css dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/css/"
+        state: directory
+      become: yes
+      when: css_check.stat.exists
+
+    - name: Make fonts dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/fonts/"
+        state: directory
+      become: yes
+      when: fonts_check.stat.exists
+
+    - name: Make js dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/js/"
+        state: directory
+      become: yes
+      when: js_check.stat.exists
+
+    - name: Transfer images to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/img/* {{ static_dir }}/img/"
+      become: true
+      when: img_check.stat.exists
+  
+    - name: Transfer pdfs to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/pdf/* {{ static_dir }}/pdf/"
+      become: true
+      when: pdf_check.stat.exists
+
+    - name: Transfer css to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/css/* {{ static_dir }}/css/"
+      become: true
+      when: css_check.stat.exists
+    
+    - name: Transfer js to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/js/* {{ static_dir }}/js/"
+      become: true
+      when: js_check.stat.exists
+
+    - name: Transfer fonts to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/fonts/* {{ static_dir }}/fonts/"
+      become: true
+      when: fonts_check.stat.exists
+
+- name: Prep venv
+  shell:
+    chdir: "{{ doc_root }}/venv"
+    cmd: "{{ prep }}"
+  loop:
+    - python3 -m venv .
+    - bin/pip install --upgrade pip
+  loop_control: 
+    loop_var: prep  
+  become: yes
+
+- name: Install Python dependencies
+  pip:
+    virtualenv: "{{ doc_root }}/venv"
+    requirements: "{{ doc_root }}/requirements.txt"
+  become: yes
+
+- name: Template out flask env file
+  template:
+    src: flaskenv.j2
+    dest: "{{ doc_root }}/.flaskenv"
+  become: yes
+
+- name: Run DB Migrations
+  shell:
+    cmd: venv/bin/flask db upgrade
+    chdir: "{{ doc_root }}"
+  become: yes
+
+- name: Template out Systemd service for Gunicorn
+  template:
+    src: gunicorn.systemd.j2
+    dest: "/etc/systemd/system/gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+  become: yes
+  notify:
+    - Reload Systemd Daemons
+    - Restart Gunicorn

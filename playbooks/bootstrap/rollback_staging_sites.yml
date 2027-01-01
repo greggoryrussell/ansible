@@ -1,4 +1,0 @@
----
-- hosts: vms
-  roles:
-    - role: rollback_staging_sites

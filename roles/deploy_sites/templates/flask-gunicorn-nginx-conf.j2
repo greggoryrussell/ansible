@@ -1,0 +1,24 @@
+############################################
+# Managed by Ansible (deploy_sites role)   #
+# Deployment: Flask + Gunicorn             #
+############################################
+server {
+        listen {{ site_port }};
+        listen [::]:{{ site_port }};
+        root {{ doc_root }};
+        index index.html index.htm;
+        server_name "{{ site_vhost }}";
+        access_log /var/log/nginx/{{ site_vhost }}/access.log;
+        error_log /var/log/nginx/{{ site_vhost }}/errors.log error;
+
+        location / {
+                include proxy_params;
+                proxy_pass http://0.0.0.0:{{ domain_name.value.gunicorn_port }};
+        }
+        location = /favicon.ico {
+                alias {{ static_dir }}/img/favicon.ico;
+        }
+        location ~ \.({{ static_files.keys() | join("|") }}) {
+                root {{ static_dir }}/;
+        }
+}

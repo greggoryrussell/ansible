@@ -1,4 +1,0 @@
----
-- hosts: vms
-  roles:
-    - role: deploy_staging_sites

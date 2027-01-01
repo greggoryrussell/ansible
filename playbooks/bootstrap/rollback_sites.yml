@@ -1,0 +1,6 @@
+---
+#   ansible-playbook -i inventory/bootstrap-example.yaml playbooks/bootstrap/rollback_sites.yml -e tier=stage
+- hosts: vms:digital_ocean
+  gather_facts: false
+  roles:
+    - role: rollback_sites

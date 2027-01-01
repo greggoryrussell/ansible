@@ -1,0 +1,14 @@
+# Example /etc/hosts entries for tier-prefixed sites (RFC 5737 placeholders).
+# Replace IPs and domains for your environment.
+#
+# Pattern: <tier>.<domain>
+
+192.0.2.171   stage.example.com
+192.0.2.171   stage.blog.example.com
+192.0.2.171   stage.docs.example.com
+192.0.2.171   prod.example.com
+192.0.2.171   prod.blog.example.com
+192.0.2.171   prod.docs.example.com
+127.0.0.1     vm.example.com
+127.0.0.1     vm.blog.example.com
+127.0.0.1     vm.docs.example.com

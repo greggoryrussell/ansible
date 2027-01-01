@@ -1,0 +1,34 @@
+---
+# handlers file for deploy_sites
+- name: NGINX Syntax Check
+  ansible.builtin.command:
+    cmd: nginx -t
+  become: true
+  listen: Restart NGINX
+
+- name: Restart NGINX
+  ansible.builtin.service:
+    name: nginx
+    state: restarted
+  become: true
+
+- name: Reload Systemd Daemons
+  ansible.builtin.command: systemctl daemon-reload
+  become: true
+
+- name: Start and Enable Gunicorn Service
+  ansible.builtin.service:
+    enabled: true
+    state: started
+    name: "gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"
+
+- name: Restart Gunicorn
+  ansible.builtin.service:
+    state: restarted
+    name: "gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"

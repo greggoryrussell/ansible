@@ -1,0 +1,15 @@
+---
+# Mirror deploy_sites contract for teardown.
+tier: stage
+nginx_path: /etc/nginx
+site_name_prefix: "{{ tier }}"
+site_vhost: "{{ site_name_prefix }}.{{ domain_name.key }}"
+doc_root: "/var/www/{{ site_vhost }}"
+
+domains:
+  example.com:
+    deployment: default_deploy.yml
+  blog.example.com:
+    deployment: deploy_flask_and_gunicorn.yml
+  docs.example.com:
+    deployment: deploy_sphinx.yml

@@ -1,0 +1,23 @@
+############################################
+# Managed by Ansible (deploy_sites role)   #
+# Deployment: default static nginx         #
+############################################
+server {
+        listen {{ site_port }};
+        listen [::]:{{ site_port }};
+        root {{ doc_root }};
+        index index.html index.htm;
+        server_name "{{ site_vhost }}";
+        access_log /var/log/nginx/{{ site_vhost }}/access.log;
+        error_log /var/log/nginx/{{ site_vhost }}/errors.log error;
+
+        location / {
+                root {{ html_dir }};
+        }
+        location = /favicon.ico {
+                alias {{ static_dir }}/img/favicon.ico;
+        }
+        location ~ \.({{ static_files.keys() | join("|") }}) {
+                root {{ static_dir }}/;
+        }
+}

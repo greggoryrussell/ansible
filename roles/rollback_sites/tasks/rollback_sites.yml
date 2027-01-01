@@ -1,0 +1,71 @@
+---
+- name: Clean up repo dir under /src
+  ansible.builtin.file:
+    dest: "/src/{{ domain_name.key }}"
+    state: absent
+  become: true
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+
+- name: Stop Gunicorn service
+  ansible.builtin.service:
+    name: "gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+    state: stopped
+  ignore_errors: true
+  become: true
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"
+
+- name: Disable nginx site symlink
+  ansible.builtin.file:
+    state: absent
+    dest: "{{ nginx_path }}/sites-enabled/{{ site_vhost }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+
+- name: Remove nginx site config
+  ansible.builtin.file:
+    dest: "{{ nginx_path }}/sites-available/{{ site_vhost }}"
+    state: absent
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+
+- name: Remove docroot
+  ansible.builtin.file:
+    path: "{{ doc_root }}"
+    state: absent
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+  notify:
+    - Restart NGINX
+
+- name: Remove Gunicorn unit
+  ansible.builtin.file:
+    dest: "/etc/systemd/system/gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+    state: absent
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"
+
+- name: Reload systemd after unit removal
+  ansible.builtin.command: systemctl daemon-reload
+  become: true
+  when: domains.values() | selectattr('deployment', 'equalto', 'deploy_flask_and_gunicorn.yml') | list | length > 0
+
+- name: Rollback finished
+  ansible.builtin.debug:
+    msg: "Rollback finished on {{ site_vhost }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
