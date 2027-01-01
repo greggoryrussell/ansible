@@ -1,0 +1,108 @@
+- name: default_deploy.yml activated
+  debug:
+    msg: "Default deployment task ran for {{ domain_name.key }}."
+
+- name: Transfer Static Content where Appropriate
+  block:
+    - name: Stat images
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/img"
+      register: img_check
+
+    - name: Stat pdfs
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/pdf"
+      register: pdf_check
+
+    - name: Stat CSS
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/css"
+      register: css_check
+
+    - name: Stat JS
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/js"
+      register: js_check
+
+    - name: Stat Fonts
+      ansible.builtin.stat:
+        path: "/src/{{ domain_name.key }}/html/fonts"
+      register: fonts_check
+
+    - name: Make images dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/img/"
+        state: directory
+      become: yes
+      when: img_check.stat.exists
+
+    - name: Make pdf dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/pdf/"
+        state: directory
+      become: yes
+      when: pdf_check.stat.exists
+
+    - name: Make css dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/css/"
+        state: directory
+      become: yes
+      when: css_check.stat.exists
+
+    - name: Make fonts dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/fonts/"
+        state: directory
+      become: yes
+      when: fonts_check.stat.exists
+
+    - name: Make js dir if needed
+      ansible.builtin.file:
+        dest: "{{ static_dir }}/js/"
+        state: directory
+      become: yes
+      when: js_check.stat.exists
+
+    - name: Transfer images to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/img/* {{ static_dir }}/img/"
+      become: true
+      when: img_check.stat.exists
+  
+    - name: Transfer pdfs to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/pdf/* {{ static_dir }}/pdf/"
+      become: true
+      when: pdf_check.stat.exists
+
+    - name: Transfer css to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/css/* {{ static_dir }}/css/"
+      become: true
+      when: css_check.stat.exists
+    
+    - name: Transfer js to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/js/* {{ static_dir }}/js/"
+      become: true
+      when: js_check.stat.exists
+
+    - name: Transfer fonts to _static dir
+      ansible.builtin.shell:
+        cmd: "mv /src/{{ domain_name.key }}/html/fonts/* {{ static_dir }}/fonts/"
+      become: true
+      when: fonts_check.stat.exists
+
+- name: Transfer html to docroot
+  ansible.builtin.shell:
+    cmd: "mv /src/{{ domain_name.key }}/html/* {{ html_dir }}/"
+  become: true
+  notify:
+      - Restart NGINX
+
+- name: Cleanup repo
+  ansible.builtin.file:
+    state: absent
+    path: /src/{{ domain_name.key }}
+  become: true

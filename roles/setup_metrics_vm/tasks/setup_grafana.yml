@@ -1,0 +1,97 @@
+#################
+# Grafana Setup #
+#################
+- name: Ensure group "grafana" exists
+  ansible.builtin.group:
+    name: grafana
+    state: present
+  become: true
+
+- name: Add Grafana user
+  ansible.builtin.user:
+    name: grafana
+    group: grafana
+    shell: /bin/bash
+    comment: Grafana User
+    home: /etc/grafana
+    create_home: false
+  become: true
+
+- name: Create Grafana Directories
+  file:
+    state: directory
+    path: "{{ item }}"
+    recurse: true
+    group: grafana
+    owner: grafana
+  become: true
+  loop:
+    - "{{ GRAFANA_CONF_DIR }}"
+    - "{{ GRAFANA_PROVISIONING_DIR }}/datasources"
+    - "{{ GRAFANA_PROVISIONING_DIR }}/dashboards"
+    - "{{ GRAFANA_LOG_DIR }}"
+    - "{{ GRAFANA_DATA_DIR }}"
+
+- name: Download Grafana files
+  ansible.builtin.get_url:
+    url: "https://dl.grafana.com/oss/release/grafana-{{ grafana_ver }}.linux-amd64.tar.gz"
+    dest:  /tmp/
+
+- name: Unarchive Grafana files
+  ansible.builtin.unarchive:
+    src: "/tmp/grafana-{{ grafana_ver }}.linux-amd64.tar.gz"
+    dest: /tmp/
+    remote_src: yes
+
+- name: Move Grafana conf files over
+  shell:
+    chdir: "/tmp/grafana-v{{ grafana_ver }}/conf"
+    cmd: "mv {{ item }} {{ GRAFANA_CONF_DIR }}"
+  loop:
+    - defaults.ini
+  become: true
+
+- name: Template out "grafana.ini"
+  ansible.builtin.template: 
+    src: grafana.ini.j2
+    dest: "{{ GRAFANA_CONF_DIR }}/grafana.ini"
+  become: yes
+
+- name: Move Frontend files
+  shell:
+    chdir: "/tmp/grafana-v{{ grafana_ver }}"
+    cmd: "mv public /etc/grafana/"
+  become: true
+
+- name: Move Grafana binary files to /usr/bin
+  shell:
+    chdir: "/tmp/grafana-v{{ grafana_ver }}/bin"
+    cmd: "mv {{ item }} /usr/bin/"
+  loop:
+    - grafana
+    - grafana-cli
+    - grafana-server
+  become: true
+
+- name: Template out SystemD service
+  ansible.builtin.template: 
+    src: grafana.service.j2
+    dest: "{{ system_d }}/grafana.service"
+  become: yes
+
+- name: Start and Enable Grafana
+  ansible.builtin.systemd:
+    name: grafana
+    state: started
+    enabled: true
+    daemon_reload: true
+  become: yes
+
+- name: Cleanup Grafana Installation Files
+  shell:
+    cmd: "rm -rf {{ item }}"
+    chdir: /tmp
+  loop:
+    -   "grafana-{{ grafana_ver }}.linux-amd64.tar.gz"
+    -   "grafana-{{ grafana_ver }}"
+

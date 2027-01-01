@@ -1,0 +1,43 @@
+#######################
+# Prometheus Rollback #
+#######################
+- name: Stop and Disable Prometheus
+  ansible.builtin.systemd:
+    name: prometheus
+    state: stopped
+    enabled: false
+    daemon_reload: false
+  become: yes
+
+- name: Delete systemd file
+  ansible.builtin.file:
+    path: "{{ system_d }}/prometheus.service"
+    state: absent
+  become: true
+    
+- name: Reload Daemons 
+  ansible.builtin.systemd:
+    daemon_reload: true
+  become: true
+- name: Remove group "prometheus" 
+  ansible.builtin.group:
+    name: prometheus
+    state: present
+  become: true
+
+- name: Remove Prometheus user
+  ansible.builtin.user:
+    name: prometheus
+    group: prometheus
+    shell: /bin/bash
+    comment: Prometheus User
+    home: /etc/prometheus
+    state: absent
+    create_home: false
+  become: true
+
+- name: Delete Prometheus Dirs
+  ansible.builtin.shell:
+    cmd: "rm -rf {{ prometheus_dir }}"
+  become: true
+

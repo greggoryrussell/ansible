@@ -1,0 +1,4 @@
+---
+- hosts: app-vm
+  roles:
+    - role: deploy_vm_sites

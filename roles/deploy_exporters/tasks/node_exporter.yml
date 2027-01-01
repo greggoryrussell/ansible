@@ -1,0 +1,61 @@
+#################
+# Node Exporter #
+#################
+- name: Ensure group "node_exporter" exists
+  ansible.builtin.group:
+    name: node_exporter
+    state: present
+  become: true
+
+- name: Add "node_exporter" user
+  ansible.builtin.user:
+    name: node_exporter
+    group: node_exporter
+    shell: /bin/nologin
+    comment: node_exporter User. Managed by Ansible.
+    home: "{{ node_exporter_home }}"
+    create_home: true
+  become: true
+
+- name: Download node_exporter binary
+  get_url:
+    url: "{{ node_exporter_dl }}"
+    dest: /tmp/
+  become: true
+
+- name: Extract node_exporter
+  unarchive:
+    src: "/tmp/node_exporter-{{ node_exporter_ver }}.linux-amd64.tar.gz"
+    dest: "/tmp/"
+    remote_src: true
+  become: true
+
+- name: Move node_exporter binary to /usr/bin
+  shell:
+    cmd: "mv /tmp/node_exporter-{{ node_exporter_ver }}.linux-amd64/node_exporter /usr/bin/"
+  become: true
+
+- name: Template out systemd service for node_exporter
+  template:
+    src: node_exporter.service.j2
+    dest: "{{ system_d }}/node_exporter.service"
+  become: true
+
+- name: Template out node_exporter config
+  template:
+    src: node_exporter.j2
+    dest: "{{ node_exporter_home }}/node_exporter.conf"
+  become: true
+
+- name: Fix Perms
+  shell:
+    cmd: "chown node_exporter:node_exporter -R {{ node_exporter_home }}"
+  become: yes
+
+- name: Start and Enable node_exporter
+  ansible.builtin.systemd:
+    name: node_exporter
+    state: started
+    enabled: true
+    daemon_reload: true
+  become: yes

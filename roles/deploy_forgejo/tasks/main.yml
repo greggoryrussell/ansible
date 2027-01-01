@@ -1,0 +1,106 @@
+---
+# tasks file for deploy_forgejo
+- name: Check if Forgejo is already installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/forgejo
+  register: forgejo_bin
+
+- name: Check installed Forgejo binary version
+  ansible.builtin.shell:
+    cmd: /usr/local/bin/forgejo --version | rg 'Forgejo version (\d.\d.\d)' -or '$1'
+  register: current_forgejo_version
+  when: forgejo_bin.stat.exists == true
+
+- name: Print installed Forgejo version
+  debug:
+    msg: "{{ current_forgejo_version.stdout }}"
+  when: forgejo_bin.stat.exists == true
+
+
+- name: Compare Installed to Desired
+  debug:
+    msg: "Currently Installed Forgejo Version == {{ current_forgejo_version.stdout }} vs. Version defined in defaults/main.yml == {{ forgejo_version }}"
+  when: forgejo_bin.stat.exists == true
+
+- name: Download Forgejo v{{ forgejo_version }}
+  ansible.builtin.get_url:
+    url: "{{ forgejo_url }}"
+    dest: /tmp/forgejo
+    mode: '0755'
+  when: forgejo_bin.stat.exists == false
+
+- name: Move Forgejo bin into /usr/local/bin
+  ansible.builtin.shell:
+    cmd: mv /tmp/forgejo /usr/local/bin/ 
+  become: true
+  when: forgejo_bin.stat.exists == false
+
+- name: Ensure git packages installed
+  ansible.builtin.apt:
+    pkg:
+      - git
+      - git-lfs
+  when: forgejo_bin.stat.exists == false
+  become: true
+
+- name: Add git group
+  ansible.builtin.group:
+    name: git
+    state: present
+    system: true
+  become: true
+  when: forgejo_bin.stat.exists == false
+
+- name: Add Git user
+  ansible.builtin.user:
+    name: git
+    group: git
+    shell: /bin/bash
+    comment: Git Version Control user for Forgejo (Added via Ansible)
+    password: '!'
+    home: /home/git
+    create_home: true
+    system: true
+  become: true
+  when: forgejo_bin.stat.exists == false
+
+- name: Make Forgejo config dir 
+  ansible.builtin.file:
+    path: /etc/forgejo
+    state: directory
+    owner: root
+    group: git
+    mode: 0770
+  become: true
+  when: forgejo_bin.stat.exists == false
+
+- name: Make Forgejo data dir 
+  ansible.builtin.file:
+    path: /var/lib/forgejo
+    state: directory
+    owner: git
+    group: git
+    mode: 0750
+  become: true
+  when: forgejo_bin.stat.exists == false
+
+- name: Template out systemd unit file
+  ansible.builtin.template:
+    src: forgejo.service.j2
+    dest: /etc/systemd/system/forgejo.service
+  become: true
+  when: forgejo_bin.stat.exists == false
+
+- name: Reload systemd daemons
+  ansible.builtin.shell:
+    cmd: systemctl daemon-reload
+  become: true
+  when: forgejo_bin.stat.exists == false
+
+- name: Start forgejo service
+  ansible.builtin.service:
+    name: forgejo.service
+    state: started
+    enabled: true
+  become: true
+  when: forgejo_bin.stat.exists == false

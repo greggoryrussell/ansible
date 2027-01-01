@@ -1,0 +1,13 @@
+[Unit]
+Description=Node Exporter V.{{ node_exporter_ver }} - Managed by Ansible
+After=network.target
+
+[Service]
+User=node_exporter
+Group=node_exporter
+Type=simple
+EnvironmentFile="{{ node_exporter_home }}/node_exporter.conf  --web.listen-address=:{{ node_exporter_port }}"
+ExecStart=/usr/bin/node_exporter
+
+[Install]
+WantedBy=multi-user.target

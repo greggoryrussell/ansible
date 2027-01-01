@@ -1,0 +1,86 @@
+- name: Clean up repo dir
+  file:  
+    dest: "/src/{{ domain_name.key }}"
+    state: absent
+  become: true
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+
+- name: Stop Gunicorn Service
+  service: 
+    name: "gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+    state: stopped
+  ignore_errors: yes
+  # command: "systemctl stop gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+  become: true
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"
+
+- name: Unlink the NGINX config
+  file:
+    state: absent
+    dest: "{{ nginx_path }}/sites-enabled/stage.{{ domain_name.key }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+
+- name: Remove NGINX config
+  ansible.builtin.file:
+    dest: "{{ nginx_path }}/sites-available/stage.{{ domain_name.key }}"
+    state: absent
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+
+- name: Remove the docroot
+  ansible.builtin.file:
+    path: "{{ doc_root }}"
+    owner: root
+    group: root
+    state: absent
+  loop: "{{ q('dict', domains) }}"
+  loop_control:
+    loop_var: domain_name
+  become: true
+  notify:
+    - Restart NGINX
+
+- name: Remove NGINX config
+  ansible.builtin.file:
+    dest: "{{ nginx_path }}/sites-available/stage.{{ domain_name.key }}"
+    state: absent
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+
+- name: Remove Gunicorn Systemd Service
+  ansible.builtin.file:
+    dest: "/etc/systemd/system/gunicorn.{{ tier }}.{{ domain_name.key }}.service"
+    state: absent
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"
+
+- name: Reload Systemd Daemons
+  command: systemctl daemon-reload
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true
+  when: domain_name.value.deployment == "deploy_flask_and_gunicorn.yml"
+
+- name: Print helper message
+  debug: 
+    msg: "Rollback finished on stage.{{ domain_name.key }}"
+  loop: "{{ q('dict', domains) }}"
+  loop_control: 
+    loop_var: domain_name
+  become: true

@@ -1,0 +1,81 @@
+####################
+# Loki Setup #
+####################
+- name: Ensure group "loki" exists
+  ansible.builtin.group:
+    name: loki
+    state: present
+  become: true
+
+- name: Add Loki user
+  ansible.builtin.user:
+    name: loki
+    group: loki
+    shell: /bin/bash
+    comment: Loki User
+    home: /etc/loki
+    create_home: false
+  become: true
+
+- name: Create Loki Dirs
+  ansible.builtin.file:
+    state: directory
+    group: loki
+    owner: loki
+    recurse: true
+    path: "{{ item }}"
+  become: true
+  loop:
+    - "{{ loki_dir }}/conf"
+    - "{{ loki_data }}"
+- name: Make tmp dir for prom ver helper
+  ansible.builtin.file:
+    state: directory
+    path: "/tmp/loki-{{ loki_ver }}"
+  become: true
+
+- name: Download Loki files
+  ansible.builtin.get_url:
+    url: "{{ loki_dl }}"
+    dest:  /tmp/
+
+- name: Unarchive Loki files
+  ansible.builtin.unarchive:
+    src: "/tmp/loki-linux-amd64.zip"
+    dest: "/tmp"
+    remote_src: yes
+  become: true
+
+- name: Move Loki Binaries 
+  shell:
+    cmd: "mv /tmp/loki-linux-amd64 /usr/bin/"
+  become: true
+
+- name: Template out config file
+  ansible.builtin.template:
+    src: loki-conf.yml.j2
+    dest: "{{ loki_dir }}/conf/loki.yml"
+  become: true
+
+- name: Template out systemd file
+  ansible.builtin.template:
+    src: loki.service.j2
+    dest: "{{ system_d }}/loki.service"
+  become: true
+
+- name: Fix Perms
+  shell:
+    cmd: "chown loki:loki -R {{ loki_dir }}"
+  become: true
+
+- name: Start and Enable Loki
+  ansible.builtin.systemd:
+    name: loki
+    state: started
+    enabled: true
+    daemon_reload: true
+  become: yes
+
+- name: Run Grafana Provisioning Role
+  ansible.builtin.include_role: 
+    name: "../roles/provision_grafana"

@@ -1,0 +1,36 @@
+---
+# tasks file for provision_grafana
+# BRAINSTORM: Should I have my other roles set custom facts like https://www.linuxtechi.com/create-use-custom-facts-in-ansible/
+#             Like if setup prometheus or Loki, have their port, metric endpoint URL, headers and other details be recorded to /etc/ansible/facts.d/
+#             NOTE: I could also eventually, write a facts module instead. 
+- name: Template out Prometheus Datasource
+  template: 
+    src: datasources/prometheus.yml.j2
+    dest: "{{ GRAFANA_PROVISIONING_DIR }}/datasources/prometheus-on-{{ inventory_hostname }}.yml" 
+  become: yes
+  become_user: grafana
+
+- name: Template out Loki Datasource
+  template: 
+    src: datasources/loki.yml.j2
+    dest: "{{ GRAFANA_PROVISIONING_DIR }}/datasources/loki-on-{{ inventory_hostname }}.yml" 
+  become: yes
+  become_user: grafana
+
+- name: Set Permissions 
+  shell:
+    cmd: "chown grafana:grafana -R {{ item }}"
+  loop:
+    - "{{ GRAFANA_LOG_DIR }}"
+    - "{{ GRAFANA_CONF_DIR }}"
+    - "{{ GRAFANA_DATA_DIR }}"
+    - "{{ GRAFANA_PROVISIONING_DIR }}"
+  become: yes
+  
+- name: Restart Grafana
+  systemd:
+    name: grafana
+    state: restarted
+  become: yes
+
+

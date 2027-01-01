@@ -1,0 +1,4 @@
+---
+# defaults file for rollback_prometheus
+prometheus_dir: /opt/prometheus
+system_d: /etc/systemd/system

@@ -1,0 +1,12 @@
+[Unit]
+Description=Node Exporter V.{{ promtail_ver }} - Managed by Ansible
+After=network.target
+
+[Service]
+User=promtail
+Group=promtail
+Type=simple
+ExecStart=/usr/bin/promtail-linux-amd64 -config.file {{ promtail_home }}/promtail.yml
+
+[Install]
+WantedBy=multi-user.target

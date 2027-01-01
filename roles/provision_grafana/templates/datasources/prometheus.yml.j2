@@ -1,0 +1,13 @@
+apiVersion: 1
+
+datasources:
+- name: Prometheus on {{ inventory_hostname }}
+  type: prometheus
+{% if inventory_hostname == 'metrics_vm' %}
+  url: http://localhost:{{ prometheus_port }}
+{% else %}
+  url: http://{{ inventory_hostname }}:{{ prometheus_port }}
+{% endif %}
+  isDefault: true
+  access: proxy
+  editable: true

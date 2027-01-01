@@ -1,0 +1,33 @@
+---
+# defaults file for deploy_exporters
+system_d: /etc/systemd/system
+node_exporter_ver: 1.7.0
+node_exporter_dl: https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_ver }}/node_exporter-{{ node_exporter_ver }}.linux-amd64.tar.gz
+# /etc/node_exporter.d will be where each exporter will be located like the Sphinx and Flask ones.
+node_exporter_home: /etc/node_exporter.d
+node_exporter_data: /var/lib/node_exporter
+
+# Promtail #
+promtail_ver: 3.0.0
+promtail_dl: https://github.com/grafana/loki/releases/download/v{{ promtail_ver }}/promtail-linux-amd64.zip
+promtail_home: /etc/promtail
+promtail_port: 9080
+promtail_grpc_port: 9097
+promtail_positions_file: /tmp/positions.yaml
+
+# Loki push endpoint (placeholder IP — RFC 5737). Override per environment.
+loki_push_url: "http://192.0.2.121:3100/loki/api/v1/push"
+
+# Optional nginx log scrapes — example jobs using placeholder domains.
+# Leave empty list to scrape system logs only.
+promtail_nginx_jobs:
+  - name: vm.example.com
+    path: /var/log/nginx/vm.example.com/*log
+  - name: vm.blog.example.com
+    path: /var/log/nginx/vm.blog.example.com/*log
+  - name: vm.docs.example.com
+    path: /var/log/nginx/vm.docs.example.com/*log
+
+# Optional OpenBao/Vault — if Loki (or promtail) needs a bearer token later:
+# loki_auth_token_path: "kv/data/observability/loki:promtail_token"
+# loki_auth_token: "{{ lookup('community.hashi_vault.hashi_vault', loki_auth_token_path) }}"

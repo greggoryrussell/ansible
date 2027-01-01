@@ -1,0 +1,23 @@
+---
+# defaults file for rollback_staging_sites
+tier: stage
+nginx_path: /etc/nginx
+site_port: 80
+
+# Example domain map. Replace with your real domains before use.
+domains:
+  example.com:
+    deployment: default_deploy.yml
+  blog.example.com:
+    deployment: deploy_flask_and_gunicorn.yml
+  docs.example.com:
+    deployment: deploy_sphinx.yml
+
+doc_root: /var/www/stage.{{ domain_name.key }}
+html_dir: "{{ doc_root }}/html"
+static_dir: "{{ doc_root }}/_static"
+
+# Your Gitea / Forgejo / GitHub / GitLab / etc.:
+website_git_host: "git.example.com"
+website_git_ns: "websites"
+website_repo: "git@{{ website_git_host }}:{{ website_git_ns }}/{{ domain_name.key }}.git"

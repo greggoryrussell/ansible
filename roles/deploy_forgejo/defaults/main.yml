@@ -1,0 +1,5 @@
+---
+# defaults file for deploy_forgejo
+forgejo_url: https://codeberg.org/forgejo/forgejo/releases/download/v{{forgejo_version}}/forgejo-{{forgejo_version}}-linux-arm-6
+forgejo_version: 9.0.0
+

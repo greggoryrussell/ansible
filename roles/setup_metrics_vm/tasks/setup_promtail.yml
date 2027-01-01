@@ -1,0 +1,3 @@
+- name: Promtail Setup 
+  debug:
+    msg: "Promtail setup placeholder text "

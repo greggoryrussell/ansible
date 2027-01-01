@@ -1,0 +1,58 @@
+#################
+# Grafana Setup #
+#################
+- name: Stop and Disable Grafana
+  ansible.builtin.systemd_service:
+    name: grafana
+    state: stopped
+    enabled: false
+    daemon_reload: false
+  become: true
+
+- name: Delete Grafana's systemd file 
+  ansible.builtin.file:
+    path: "{{ system_d }}/grafana.service"
+    state: absent
+  become: true
+
+- name: Reload Daemons
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  become: true
+
+- name: Remove Grafana user
+  ansible.builtin.user:
+    name: grafana
+    group: grafana
+    shell: /bin/bash
+    comment: Grafana User
+    home: /etc/grafana
+    create_home: false
+    state: absent
+  become: true
+
+- name: Delete group "grafana"
+  ansible.builtin.group:
+    name: grafana
+    state: absent
+  become: true
+
+
+- name: Remove Grafana binary files
+  shell:
+    chdir: "/usr/bin"
+    cmd: "rm {{ item }}"
+  loop:
+    - grafana
+    - grafana-cli
+    - grafana-server
+  become: true
+
+- name: Remove Grafana Directories
+  shell:
+    cmd: "rm -rf {{ item }}"
+  loop:
+    - "/etc/grafana"
+    - "{{ GRAFANA_LOG_DIR }}"
+    - "{{ GRAFANA_DATA_DIR }}"
+  become: true

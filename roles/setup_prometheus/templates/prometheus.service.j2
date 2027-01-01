@@ -1,0 +1,20 @@
+[Unit]
+Description=Prometheus Server
+Documentation=https://prometheus.io/docs/introduction/overview/
+After=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+Restart=on-failure
+StartLimitIntervalSec=10s   # time period for the limit
+StartLimitBurst=5            # number of restarts allowed within the interval
+TimeoutSec=30s               # timeout for the service start
+
+ExecStart=/usr/bin/prometheus \
+  --config.file={{ prometheus_dir }}/prometheus.yml \
+  --storage.tsdb.path={{ prometheus_dir }}/data \
+  --storage.tsdb.retention.time=30d
+
+[Install]
+WantedBy=multi-user.target
